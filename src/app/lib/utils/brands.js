@@ -1,0 +1,18 @@
+export const brands = [
+  { id: '3w-clinic', name: '3W Clinic', slug: '3w-clinic' },
+  { id: 'acwell', name: 'Acwell', slug: 'acwell' },
+  { id: 'anua', name: 'Anua', slug: 'anua' },
+  { id: 'aplb', name: 'APLB', slug: 'aplb' },
+  { id: 'axis-y', name: 'AXIS-Y', slug: 'axis-y' },
+  { id: 'beaute', name: 'Beaute', slug: 'beaute' },
+  { id: 'beauty-of-joseon', name: 'Beauty of Joseon', slug: 'beauty-of-joseon' },
+  { id: 'carenel', name: 'Care:Nel', slug: 'carenel' },
+  { id: 'cerave', name: 'CeraVe', slug: 'cerave' },
+  { id: 'cetaphil', name: 'Cetaphil', slug: 'cetaphil' },
+  { id: 'cosrx', name: 'COSRX', slug: 'cosrx' },
+  { id: 'im-from', name: "I'm From", slug: 'im-from' },
+  { id: 'some-by-mi', name: 'Some By Mi', slug: 'some-by-mi' },
+  { id: 'isntree', name: 'Isntree', slug: 'isntree' },
+  { id: 'missha', name: 'MISSHA', slug: 'missha' },
+  { id: 'simple', name: 'Simple', slug: 'simple' },
+];

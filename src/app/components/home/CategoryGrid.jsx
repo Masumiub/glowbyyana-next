@@ -14,7 +14,7 @@ import {
   Baby,
   Sparkle,
   Bath,
-  Eye
+  Eye, Trophy, ScanFace
 } from 'lucide-react';
 
 // Map emoji icons to Lucid React icons
@@ -34,7 +34,9 @@ const iconComponents = {
   '👶': Baby,          // Baby Care
   '✨': Sparkle,       // Exfoliator
   '🛁': Bath,          // Bath & Body
-  '👁️': Eye            // Eye Care
+  '👁️': Eye,        // Eye Care
+  '🏆': Trophy,
+  '💄': ScanFace,       // Makeup (using gem as placeholder)
 };
 
 export default function CategoryGrid() {
@@ -98,7 +100,7 @@ export default function CategoryGrid() {
         </div>
 
         {/* Bottom CTA */}
-        <div className="text-center mt-12">
+        {/* <div className="text-center mt-12">
           <Link 
             href="/categories" 
             className="inline-flex items-center gap-2 bg-black text-white hover:bg-gray-800 px-8 py-4 rounded-full font-semibold transition-all duration-300 transform hover:scale-105"
@@ -108,7 +110,7 @@ export default function CategoryGrid() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
           </Link>
-        </div>
+        </div> */}
       </div>
     </section>
   );

@@ -7,12 +7,21 @@ export async function withRetry(apiCall, maxRetries = 3, baseDelay = 1000) {
     } catch (error) {
       console.log(`API attempt ${attempt}/${maxRetries} failed:`, error.message);
       
-      if (attempt === maxRetries) {
+      const status = error?.response?.status;
+      const code = error?.code;
+      const retryable =
+        code === 'ECONNABORTED' ||
+        code === 'ETIMEDOUT' ||
+        status === 429 ||
+        (status >= 500 && status < 600);
+
+      if (attempt === maxRetries || !retryable) {
         throw error;
       }
       
-      // Exponential backoff
-      const delay = baseDelay * Math.pow(2, attempt - 1);
+      // Exponential backoff with jitter to reduce synchronized retries.
+      const jitter = Math.floor(Math.random() * 300);
+      const delay = baseDelay * Math.pow(2, attempt - 1) + jitter;
       console.log(`Retrying in ${delay}ms...`);
       await new Promise(resolve => setTimeout(resolve, delay));
     }

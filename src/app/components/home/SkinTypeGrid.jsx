@@ -84,7 +84,7 @@ export default function SkinTypeGrid() {
         </div>
 
         {/* Bottom CTA */}
-        <div className="text-center mt-12">
+        {/* <div className="text-center mt-12">
           <Link 
             href="/skin-type-guide" 
             className="inline-flex items-center gap-2 bg-black text-white hover:bg-gray-800 px-8 py-4 rounded-full font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
@@ -94,7 +94,9 @@ export default function SkinTypeGrid() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
             </svg>
           </Link>
-        </div>
+        </div> */}
+
+        
       </div>
     </section>
   );

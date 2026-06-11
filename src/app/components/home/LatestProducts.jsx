@@ -5,7 +5,7 @@ import { getLatestProducts } from '../../lib/api/products';
 
 export default async function LatestProducts() {
   try {
-    const products = await getLatestProducts(8);
+    const products = await getLatestProducts(16);
     
     return (
       <section className="py-20 bg-gradient-to-b from-white to-gray-50">
@@ -37,11 +37,11 @@ export default async function LatestProducts() {
           )}
 
           {/* View All Button */}
-          <div className="text-center mt-16">
+          {/* <div className="text-center mt-16">
             <button className="bg-black text-white hover:bg-gray-800 px-8 py-4 rounded-full font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl">
               View All Products
             </button>
-          </div>
+          </div> */}
         </div>
       </section>
     );

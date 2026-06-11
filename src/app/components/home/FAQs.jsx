@@ -115,7 +115,7 @@ export default function FAQs() {
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a
-                href="mailto:help@glowbyyana.com"
+                href="mailto:glowbyyana.skincare@gmail.com"
                 className="inline-flex items-center gap-3 bg-black text-white hover:bg-gray-800 px-6 py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105"
               >
                 <Mail size={20} />
@@ -123,17 +123,17 @@ export default function FAQs() {
               </a>
               
               <a
-                href="tel:+1-555-HELP-NOW"
+                href="tel:01723-603322"
                 className="inline-flex items-center gap-3 bg-white text-black hover:bg-gray-100 px-6 py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 border border-gray-200"
               >
                 <Phone size={20} />
                 Call Us
               </a>
               
-              <button className="inline-flex items-center gap-3 bg-white text-black hover:bg-gray-100 px-6 py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 border border-gray-200">
+              <a href='https://www.facebook.com/glowbyyana' target='_blank' className="inline-flex items-center gap-3 bg-white text-black hover:bg-gray-100 px-6 py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 border border-gray-200">
                 <MessageCircle size={20} />
                 Live Chat
-              </button>
+              </a>
             </div>
             
             <p className="text-gray-700 mt-6 text-sm">

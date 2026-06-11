@@ -6,11 +6,13 @@ import LatestProducts from '@/app/components/home/LatestProducts';
 import HeroSection from '@/app/components/home/HeroSection';
 import CategoryGrid from '@/app/components/home/CategoryGrid';
 import SkinTypeGrid from '@/app/components/home/SkinTypeGrid';
+import SkinConcernGrid from '@/app/components/home/SkinConcernGrid';
 import Testimonials from '@/app/components/home/Testimonials';
 import FAQs from '@/app/components/home/FAQs';
+import ProductCarousel from './components/home/ProductCarousel';
+import BrandGrid from './components/home/BrandGrid';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
+export const revalidate = 300;
 
 export default async function HomePage() {
   try {
@@ -21,7 +23,7 @@ export default async function HomePage() {
     ]);
 
     // Safely extract values with defaults
-    const [latestProductsResult, , categoriesResult] = results;
+    const [latestProductsResult, categoriesResult] = results;
 
     const products = latestProductsResult?.status === 'fulfilled' ? latestProductsResult.value : [];
     const allCategories = categoriesResult?.status === 'fulfilled' ? categoriesResult.value : [];
@@ -34,22 +36,27 @@ export default async function HomePage() {
     return (
       <div>
         <HeroSection />
+        <ProductCarousel></ProductCarousel>
         <CategoryGrid categories={allCategories} />
-<SkinTypeGrid /> 
-<LatestProducts products={products} />
-<Testimonials />
- <FAQs />
+
+        <SkinTypeGrid />
+        <SkinConcernGrid />
+        <LatestProducts products={products} />
+        <BrandGrid />
+        <Testimonials />
+        <FAQs />
       </div>
     );
   } catch (error) {
     console.error('Home page error:', error);
-    
+
     // Fallback UI if everything fails
     return (
       <div>
         <HeroSection />
         <CategoryGrid categories={[]} />
         <SkinTypeGrid />
+        <SkinConcernGrid />
         <LatestProducts products={[]} />
         <Testimonials />
         <FAQs />
@@ -57,43 +64,3 @@ export default async function HomePage() {
     );
   }
 }
-
-// // app/page.js
-// import { getLatestProducts } from '@/app/lib/api/products';
-// import { getAllCategories } from '@/app/lib/api/categories';
-// import LatestProducts from '@/app/components/home/LatestProducts';
-// import HeroSecrion from '@/app/components/home/HeroSection';
-// import CategoryGrid from '@/app/components/home/CategoryGrid';
-// import SkinTypeGrid from '@/app/components/home/SkinTypeGrid';
-// import Testimonials from '@/app/components/home/Testimonials';
-// import FAQs from '@/app/components/home/FAQs';
-
-
-// export const dynamic = 'force-dynamic'; // Add this at the top
-// export const revalidate = 0; // Disable caching
-
-// export default async function HomePage() {
-//   // Fetch data on the server
-//   const [latestProducts, bestSellers, categories] = await Promise.all([
-//     getLatestProducts(8),
-//     getAllCategories()
-//   ]);
-
-//   return (
-//     <div>
-//       {/* Hero Banner */}
-//       <HeroSecrion></HeroSecrion>
-
-//       <CategoryGrid />
-
-//       <SkinTypeGrid />
-
-//       {/* Latest Products Section */}
-//       <LatestProducts products={latestProducts} />
-
-//       <Testimonials></Testimonials>
-
-//       <FAQs></FAQs>
-//     </div>
-//   );
-// }

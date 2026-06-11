@@ -1,12 +1,12 @@
 // lib/utils/categories.js
-import { 
-  Sparkles, 
-  Droplets, 
-  Cloud, 
-  Sun, 
-  Leaf, 
-  Gem, 
-  Package, 
+import {
+  Sparkles,
+  Droplets,
+  Cloud,
+  Sun,
+  Leaf,
+  Gem,
+  Package,
   Heart,
   Smile,
   Baby,
@@ -42,9 +42,9 @@ export const categories = [
     component: Gem
   },
   {
-    id: 'moisturizer',
-    name: 'MOISTURIZER',
-    slug: 'moisturizer',
+    id: 'moisturiser',
+    name: 'MOISTURISER',
+    slug: 'moisturiser',
     icon: '💦',
     description: 'Daily hydration solutions',
     component: Cloud
@@ -92,7 +92,7 @@ export const categories = [
   {
     id: 'hair-care',
     name: 'HAIR CARE',
-    slug: 'hair-care',
+    slug: 'haircare-products',
     icon: '💇',
     description: 'Hair care essentials',
     component: Heart
@@ -144,5 +144,21 @@ export const categories = [
     icon: '👁️',
     description: 'Specialized eye treatments',
     component: Eye
+  },
+  {
+    id: 'best-sellers',
+    name: 'BEST SELLERS',
+    slug: 'best-sellers',
+    icon: '🏆',
+    description: 'Our most popular products',
+    component: Gem
+  },
+    {
+    id: 'makeup',
+    name: 'MAKEUP',
+    slug: 'makeup',
+    icon: '💄',
+    description: 'Complete makeup collection',
+    component: Gem
   }
 ];

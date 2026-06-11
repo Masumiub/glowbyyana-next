@@ -1,6 +1,6 @@
 // lib/api/skinTypeProducts.js
 import { getAllCategories } from './categories';
-import { getAllProducts } from './products';
+import { getAllProducts, getProductsByCategory } from './products';
 
 // Cache for skin type products
 const skinTypeCache = new Map();
@@ -44,42 +44,57 @@ const skinTypeCategoryMap = {
   'damaged-skin': 'damaged-skin'
 };
 
+function isFresh(entry) {
+  return entry && (Date.now() - entry.timestamp) < CACHE_DURATION;
+}
+
+async function getResolvedProductsForSkinType(skinTypeSlug) {
+  const resolvedCacheKey = `skin-type-${skinTypeSlug}-resolved`;
+  const cached = skinTypeCache.get(resolvedCacheKey);
+  if (isFresh(cached)) {
+    return cached.products;
+  }
+
+  const wooCommerceSlug = skinTypeCategoryMap[skinTypeSlug];
+
+  if (wooCommerceSlug) {
+    const allCategories = await getAllCategories();
+    const skinTypeCategory = allCategories.find(cat =>
+      cat.slug === wooCommerceSlug || cat.slug === skinTypeSlug
+    );
+
+    if (skinTypeCategory) {
+      const filteredProducts = await getProductsByCategory(skinTypeCategory.id, 300);
+
+      skinTypeCache.set(resolvedCacheKey, {
+        products: filteredProducts,
+        timestamp: Date.now()
+      });
+
+      return filteredProducts;
+    }
+  }
+
+  const fallbackProducts = await fallbackTextSearch(skinTypeSlug, 10000);
+  skinTypeCache.set(resolvedCacheKey, {
+    products: fallbackProducts,
+    timestamp: Date.now()
+  });
+  return fallbackProducts;
+}
+
 export async function getProductsBySkinType(skinTypeSlug, limit = 100) {
   // Check cache first
   const cacheKey = `skin-type-${skinTypeSlug}`;
   const cached = skinTypeCache.get(cacheKey);
   
-  if (cached && (Date.now() - cached.timestamp) < CACHE_DURATION) {
+  if (isFresh(cached)) {
     console.log(`📦 Returning cached products for ${skinTypeSlug}`);
     return cached.products;
   }
 
   try {
-    const wooCommerceSlug = skinTypeCategoryMap[skinTypeSlug];
-    
-    if (!wooCommerceSlug) {
-      console.warn(`No WooCommerce category mapping found for skin type: ${skinTypeSlug}`);
-      return await fallbackTextSearch(skinTypeSlug, limit);
-    }
-
-    // Get all categories to find the matching category
-    const allCategories = await getAllCategories();
-    const skinTypeCategory = allCategories.find(cat => 
-      cat.slug === wooCommerceSlug || cat.slug === skinTypeSlug
-    );
-
-    if (!skinTypeCategory) {
-      console.warn(`No WooCommerce category found for skin type: ${skinTypeSlug} (slug: ${wooCommerceSlug})`);
-      return await fallbackTextSearch(skinTypeSlug, limit);
-    }
-
-    console.log(`✅ Found category for ${skinTypeSlug}: ${skinTypeCategory.name} (ID: ${skinTypeCategory.id})`);
-
-    // Get all products and filter by category
-    const allProducts = await getAllProducts();
-    const filteredProducts = allProducts.filter(product => 
-      product.categories?.some(cat => cat.id === skinTypeCategory.id)
-    ).slice(0, limit);
+    const filteredProducts = (await getResolvedProductsForSkinType(skinTypeSlug)).slice(0, limit);
 
     console.log(`✅ Skin type "${skinTypeSlug}": Found ${filteredProducts.length} products from category`);
 
@@ -130,76 +145,13 @@ export async function getProductsBySkinTypePaginated(skinTypeSlug, page = 1, lim
   const cacheKey = `skin-type-${skinTypeSlug}-page-${page}-limit-${limit}`;
   const cached = skinTypeCache.get(cacheKey);
   
-  if (cached && (Date.now() - cached.timestamp) < CACHE_DURATION) {
+  if (isFresh(cached)) {
     console.log(`📦 Returning cached paginated products for ${skinTypeSlug}`);
     return cached.products;
   }
 
   try {
-    // Try category-based approach first for better performance
-    const wooCommerceSlug = skinTypeCategoryMap[skinTypeSlug];
-    if (wooCommerceSlug) {
-      const allCategories = await getAllCategories();
-      const skinTypeCategory = allCategories.find(cat => 
-        cat.slug === wooCommerceSlug || cat.slug === skinTypeSlug
-      );
-
-      if (skinTypeCategory) {
-        const allProducts = await getAllProducts();
-        const filteredProducts = allProducts.filter(product => 
-          product.categories?.some(cat => cat.id === skinTypeCategory.id)
-        );
-
-        const skip = (page - 1) * limit;
-        const paginatedProducts = filteredProducts.slice(skip, skip + limit);
-
-        console.log(`✅ Skin type "${skinTypeSlug}": Found ${paginatedProducts.length} products for page ${page} from category`);
-
-        skinTypeCache.set(cacheKey, {
-          products: paginatedProducts,
-          timestamp: Date.now()
-        });
-
-        return paginatedProducts;
-      }
-    }
-
-    // Fallback to text search
-    const config = skinTypeSearchConfig[skinTypeSlug];
-    if (!config) {
-      console.warn(`No search config found for skin type: ${skinTypeSlug}`);
-      return [];
-    }
-
-    const allProducts = await getAllProducts();
-    const searchRegex = new RegExp(config.terms.join('|'), 'i');
-    
-    const filteredProducts = allProducts.filter(product => {
-      if (!product) return false;
-
-      let searchableText = '';
-      
-      config.fields.forEach(field => {
-        if (field === 'name') {
-          searchableText += ' ' + (product.name?.toLowerCase() || '');
-        } else if (field === 'tags') {
-          searchableText += ' ' + (product.tags?.map(tag => tag?.name || '').join(' ') || '');
-        } else if (field === 'short_description') {
-          searchableText += ' ' + (product.short_description?.toLowerCase() || '');
-        } else if (field === 'description') {
-          searchableText += ' ' + (product.description?.toLowerCase() || '');
-        } else if (field === 'categories') {
-          searchableText += ' ' + (product.categories?.map(cat => cat?.name || '').join(' ') || '');
-        } else if (field === 'attributes') {
-          searchableText += ' ' + (product.attributes?.map(attr => 
-            Array.isArray(attr.options) ? attr.options.join(' ') : ''
-          ).join(' ') || '');
-        }
-      });
-
-      return searchRegex.test(searchableText);
-    });
-
+    const filteredProducts = await getResolvedProductsForSkinType(skinTypeSlug);
     const skip = (page - 1) * limit;
     const paginatedProducts = filteredProducts.slice(skip, skip + limit);
 
@@ -221,68 +173,12 @@ export async function getSkinTypeProductsCount(skinTypeSlug) {
   const cacheKey = `skin-type-${skinTypeSlug}-count`;
   const cached = skinTypeCache.get(cacheKey);
   
-  if (cached && (Date.now() - cached.timestamp) < CACHE_DURATION) {
+  if (isFresh(cached)) {
     return cached.count;
   }
 
   try {
-    // Try category-based approach first
-    const wooCommerceSlug = skinTypeCategoryMap[skinTypeSlug];
-    if (wooCommerceSlug) {
-      const allCategories = await getAllCategories();
-      const skinTypeCategory = allCategories.find(cat => 
-        cat.slug === wooCommerceSlug || cat.slug === skinTypeSlug
-      );
-
-      if (skinTypeCategory) {
-        const allProducts = await getAllProducts();
-        const count = allProducts.filter(product => 
-          product.categories?.some(cat => cat.id === skinTypeCategory.id)
-        ).length;
-
-        skinTypeCache.set(cacheKey, {
-          count: count,
-          timestamp: Date.now()
-        });
-
-        return count;
-      }
-    }
-
-    // Fallback to text search
-    const config = skinTypeSearchConfig[skinTypeSlug];
-    if (!config) return 0;
-
-    const allProducts = await getAllProducts();
-    const searchRegex = new RegExp(config.terms.join('|'), 'i');
-    
-    const filteredProducts = allProducts.filter(product => {
-      if (!product) return false;
-
-      let searchableText = '';
-      
-      config.fields.forEach(field => {
-        if (field === 'name') {
-          searchableText += ' ' + (product.name?.toLowerCase() || '');
-        } else if (field === 'tags') {
-          searchableText += ' ' + (product.tags?.map(tag => tag?.name || '').join(' ') || '');
-        } else if (field === 'short_description') {
-          searchableText += ' ' + (product.short_description?.toLowerCase() || '');
-        } else if (field === 'description') {
-          searchableText += ' ' + (product.description?.toLowerCase() || '');
-        } else if (field === 'categories') {
-          searchableText += ' ' + (product.categories?.map(cat => cat?.name || '').join(' ') || '');
-        } else if (field === 'attributes') {
-          searchableText += ' ' + (product.attributes?.map(attr => 
-            Array.isArray(attr.options) ? attr.options.join(' ') : ''
-          ).join(' ') || '');
-        }
-      });
-
-      return searchRegex.test(searchableText);
-    });
-
-    const count = filteredProducts.length;
+    const count = (await getResolvedProductsForSkinType(skinTypeSlug)).length;
 
     skinTypeCache.set(cacheKey, {
       count: count,

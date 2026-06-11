@@ -1,68 +1,69 @@
 // components/home/Testimonials.jsx
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Star, Quote, ArrowLeft, ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 
 const testimonials = [
   {
     id: 1,
-    name: 'Sarah Chen',
-    location: 'New York, NY',
+    name: 'Nusrat Jahan',
+    location: 'Student, Dhaka',
     rating: 5,
     text: 'Glow by Yana transformed my skincare routine completely. My skin has never felt so hydrated and radiant! The products are worth every penny.',
-    avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80',
+    avatar: '/images/productsImages/avatar.jpg',
     skinType: 'Dry Skin'
   },
   {
     id: 2,
-    name: 'Marcus Rodriguez',
-    location: 'Los Angeles, CA',
+    name: 'Farhana Rumin',
+    location: 'Job Holder, Chittagong',
     rating: 5,
     text: 'As someone with sensitive skin, I was hesitant to try new products. But these are incredibly gentle and effective. No more redness or irritation!',
-    avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80',
+    avatar: '/images/productsImages/avatar.jpg',
     skinType: 'Sensitive Skin'
   },
   {
     id: 3,
-    name: 'Emily Johnson',
-    location: 'Chicago, IL',
+    name: 'Dr. Tasnim Ahmed',
+    location: 'Doctor, Sylhet',
     rating: 5,
     text: 'The trial kit helped me discover which products work best for my combination skin. Customer service was amazing throughout the process!',
-    avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80',
+    avatar: '/images/productsImages/avatar.jpg',
     skinType: 'Combination Skin'
   },
   {
     id: 4,
-    name: 'David Kim',
-    location: 'Seattle, WA',
+    name: 'Sharmin Sultana',
+    location: 'Banker, Khulna',
     rating: 5,
     text: 'Finally found a sunscreen that doesn\'t feel greasy or leave a white cast. This has become my daily essential for sun protection.',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80',
+    avatar: '/images/productsImages/avatar.jpg',
     skinType: 'Oily Skin'
   },
   {
     id: 5,
-    name: 'Priya Patel',
-    location: 'Austin, TX',
+    name: 'Tanaya Haque',
+    location: 'Banker, Dhaka',
     rating: 5,
     text: 'The soothing gel saved my skin after a bad reaction to another product. It calmed the inflammation overnight. Miracle worker!',
-    avatar: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80',
+    avatar: '/images/productsImages/avatar.jpg',
     skinType: 'Damaged Skin'
   },
   {
     id: 6,
-    name: 'Jessica Williams',
-    location: 'Miami, FL',
+    name: 'Jessica Islam',
+    location: 'Student, Dhaka',
     rating: 5,
     text: 'Love how all the products work together seamlessly. My skincare routine is now a luxurious self-care moment I look forward to every day.',
-    avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&q=80',
+    avatar: '/images/productsImages/avatar.jpg',
     skinType: 'Normal Skin'
   }
 ];
 
 export default function Testimonials() {
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
   const nextTestimonial = () => {
     setCurrentTestimonial((prev) => (prev + 1) % testimonials.length);
@@ -75,6 +76,16 @@ export default function Testimonials() {
   const goToTestimonial = (index) => {
     setCurrentTestimonial(index);
   };
+
+  useEffect(() => {
+    if (isPaused) return undefined;
+
+    const intervalId = setInterval(() => {
+      setCurrentTestimonial((prev) => (prev + 1) % testimonials.length);
+    }, 4500);
+
+    return () => clearInterval(intervalId);
+  }, [isPaused]);
 
   return (
     <section className="py-20 bg-gradient-to-b from-white to-gray-50">
@@ -90,7 +101,11 @@ export default function Testimonials() {
         </div>
 
         {/* Main Testimonial */}
-        <div className="relative max-w-4xl mx-auto">
+        <div
+          className="relative max-w-4xl mx-auto"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+        >
           {/* Quote Icon */}
           <div className="absolute -top-4 -left-4 z-10">
             <div className="bg-[#F6DFC4] rounded-full p-4 shadow-lg">
@@ -99,7 +114,10 @@ export default function Testimonials() {
           </div>
 
           {/* Testimonial Card */}
-          <div className="bg-white rounded-3xl p-8 md:p-12 shadow-xl border border-gray-100 relative">
+          <div
+            key={testimonials[currentTestimonial].id}
+            className="bg-white rounded-3xl p-8 md:p-12 shadow-xl border border-gray-100 relative transition-all duration-500"
+          >
             <div className="flex flex-col lg:flex-row items-center gap-8">
               {/* Avatar */}
               <div className="flex-shrink-0">

@@ -2,20 +2,34 @@
 'use client';
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { toast, Bounce } from 'react-toastify';
 import { useCart } from '../../lib/context/CartContext';
+import { useWishlist } from '../../lib/context/WishlistContext';
 import { Heart, ShoppingCart, Eye } from 'lucide-react';
 import Image from 'next/image';
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, showRemoveFromWishlist = false }) {
   const { addToCart } = useCart();
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  const { toggleWishlist, isProductWishlisted } = useWishlist();
   const [imageLoaded, setImageLoaded] = useState(false);
+  const isWishlisted = isProductWishlisted(product.id);
 
   const handleAddToCart = (e) => {
     e.preventDefault();
     e.stopPropagation();
     addToCart(product, 1);
-    
+    toast.success(`${product.name} added to cart!`, {
+      position: 'top-right',
+      autoClose: 5000,
+      hideProgressBar: false,
+      closeOnClick: false,
+      pauseOnHover: true,
+      draggable: true,
+      progress: undefined,
+      theme: 'colored',
+      transition: Bounce,
+    });
+
     // Add subtle animation feedback
     e.target.classList.add('scale-95');
     setTimeout(() => {
@@ -23,10 +37,10 @@ export default function ProductCard({ product }) {
     }, 150);
   };
 
-  const toggleWishlist = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsWishlisted(!isWishlisted);
+  const handleWishlistClick = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    toggleWishlist(product);
   };
 
   const isOnSale = product.on_sale && product.regular_price && product.regular_price !== product.price;
@@ -60,10 +74,10 @@ export default function ProductCard({ product }) {
         {/* Action Buttons */}
         <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-4 group-hover:translate-x-0">
           <button
-            onClick={toggleWishlist}
+            onClick={handleWishlistClick}
             className={`p-2 rounded-full shadow-lg transition-all duration-300 ${
-              isWishlisted 
-                ? 'bg-red-500 text-white' 
+              isWishlisted
+                ? 'bg-red-500 text-white'
                 : 'bg-white text-gray-700 hover:bg-gray-50'
             }`}
           >
@@ -100,7 +114,7 @@ export default function ProductCard({ product }) {
         {product.stock_status !== 'outofstock' && (
           <div className="absolute bottom-3 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-4 group-hover:translate-y-0">
             <button 
-              className="bg-black text-white hover:bg-gray-800 px-6 py-3 rounded-full font-semibold shadow-lg transition-all duration-300 flex items-center gap-2 whitespace-nowrap"
+              className="bg-black text-white hover:bg-red-800 hover:cursor-pointer px-6 py-3 rounded-full font-semibold shadow-lg transition-all duration-300 flex items-center gap-2 whitespace-nowrap"
               onClick={handleAddToCart}
             >
               <ShoppingCart size={16} />
@@ -139,11 +153,11 @@ export default function ProductCard({ product }) {
         <div className="flex items-center justify-between mt-4">
           <div className="flex items-center gap-2">
             <span className="text-2xl font-bold text-black">
-              ${product.price}
+              ৳{product.price}
             </span>
             {isOnSale && (
               <span className="text-lg text-gray-500 line-through">
-                ${product.regular_price}
+                ৳{product.regular_price}
               </span>
             )}
           </div>
@@ -155,6 +169,15 @@ export default function ProductCard({ product }) {
             </span>
           )}
         </div>
+
+        {showRemoveFromWishlist && (
+          <button
+            onClick={handleWishlistClick}
+            className="mt-4 w-full rounded-full border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 transition hover:bg-red-100"
+          >
+            Remove from wishlist
+          </button>
+        )}
 
         {/* Rating (if available) */}
         {product.average_rating && (

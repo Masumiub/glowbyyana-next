@@ -45,11 +45,11 @@ export default function CartItem({ item }) {
           {/* Product Info */}
           <div className="flex-1 min-w-0">
             <Link href={`/products/${item.slug}`}>
-              <h3 className="font-semibold text-lg hover:text-primary transition-colors line-clamp-2">
+              <h3 className="font-semibold text-md hover:text-primary transition-colors line-clamp-2">
                 {item.name}
               </h3>
             </Link>
-            <p className="text-lg font-bold text-primary mt-1">${item.price}</p>
+            <p className="text-lg font-bold text-primary mt-1">৳{item.price}</p>
           </div>
 
           {/* Quantity Controls */}
@@ -62,7 +62,7 @@ export default function CartItem({ item }) {
               >
                 -
               </button>
-              <span className="join-item px-4 flex items-center bg-base-200 min-w-12 justify-center">
+              <span className="join-item border px-4 flex items-center bg-base-200 min-w-12 justify-center">
                 {item.quantity}
               </span>
               <button
@@ -76,7 +76,7 @@ export default function CartItem({ item }) {
 
             {/* Subtotal */}
             <div className="text-right min-w-20">
-              <p className="font-bold text-lg">${subtotal.toFixed(2)}</p>
+              <p className="font-bold text-lg">৳{subtotal.toFixed(2)}</p>
             </div>
 
             {/* Remove Button */}
@@ -113,7 +113,7 @@ export default function CartItem({ item }) {
           </div>
           
           <div className="text-right">
-            <p className="font-bold text-lg">${subtotal.toFixed(2)}</p>
+            <p className="font-bold text-lg">৳{subtotal.toFixed(2)}</p>
             <button
               onClick={() => removeFromCart(item.id)}
               className="btn btn-ghost btn-sm text-error mt-1"
